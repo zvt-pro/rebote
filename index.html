@@ -3,175 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-    <title>M - 500 & Fuegos</title>
+    <title>M - 500</title>
     <style>
         body { margin: 0; overflow: hidden; background-color: #050505; height: 100vh; width: 100vw; touch-action: none; user-select: none; -webkit-user-select: none; font-family: Arial, sans-serif; }
-        #counter { position: absolute; top: 20px; right: 20px; color: #ffd700; font-size: 24px; font-weight: bold; background: rgba(0,0,0,0.7); padding: 10px 20px; border-radius: 10px; z-index: 50; border: 1px solid #ffd700; box-shadow: 0 0 10px rgba(255,215,0,0.5); }
-        .heart-wrapper { position: absolute; width: 100px; height: 100px; cursor: grab; display: flex; justify-content: center; align-items: center; transition: transform 0.05s linear; z-index: 10; }
-        .heart-wrapper.grabbing { cursor: grabbing; transition: none; z-index: 100; }
-        .heart-shape { position: relative; width: 100px; height: 90px; }
-        .heart-shape:before, .heart-shape:after { position: absolute; content: ""; left: 50px; top: 0; width: 50px; height: 80px; background: #ff3333; border-radius: 50px 50px 0 0; transform: rotate(-45deg); transform-origin: 0 100%; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        #counter { position: absolute; top: 20px; right: 20px; color: #ffd700; font-size: 24px; font-weight: bold; background: rgba(0,0,0,0.7); padding: 10px 20px; border-radius: 10px; z-index: 50; border: 1px solid #ffd700; }
+        .heart-wrapper { position: absolute; width: 100px; height: 100px; cursor: grab; display: flex; justify-content: center; align-items: center; z-index: 10; transform: translate(0,0); }
+        .heart-shape { position: relative; width: 100px; height: 90px; pointer-events: none; }
+        .heart-shape:before, .heart-shape:after { position: absolute; content: ""; left: 50px; top: 0; width: 50px; height: 80px; background: #ff3333; border-radius: 50px 50px 0 0; transform: rotate(-45deg); transform-origin: 0 100%; }
         .heart-shape:after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
-        .letter-m { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); color: #ffd700; font-size: 50px; font-weight: bold; font-family: 'Times New Roman', serif; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); z-index: 20; pointer-events: none; }
-        .merging { transition: all 0.5s ease-in !important; opacity: 0; transform: scale(0) !important; }
-        
-        #final-screen { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; visibility: hidden; z-index: 200; background-color: rgba(0,0,0,0.9); }
-        #final-screen.show { opacity: 1; visibility: visible; transition: opacity 1.5s ease 1s; }
-        
-        .final-heart-container { position: relative; width: 300px; height: 270px; background: #ff3333; clip-path: path('M150 270 L135 255 C55 185 0 135 0 80 C0 35 35 0 80 0 C110 0 135 15 150 35 C165 15 190 0 220 0 C265 0 300 35 300 80 C300 135 245 185 165 255 L150 270 Z'); box-shadow: 0 0 50px rgba(255,51,51,0.8); }
+        .letter-m { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); color: #ffd700; font-size: 50px; font-weight: bold; font-family: serif; z-index: 20; }
+        #final-screen { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; visibility: hidden; z-index: 200; background: #000; }
+        #final-screen.show { opacity: 1; visibility: visible; transition: opacity 1.5s; }
+        .final-heart { width: 300px; height: 270px; background: #ff3333; clip-path: path('M150 270 L135 255 C55 185 0 135 0 80 C0 35 35 0 80 0 C110 0 135 15 150 35 C165 15 190 0 220 0 C265 0 300 35 300 80 C300 135 245 185 165 255 L150 270 Z'); }
         #final-img { width: 100%; height: 100%; object-fit: cover; }
-        #final-text { color: #ff3333; font-size: 18px; font-weight: bold; margin-top: 40px; text-align: center; max-width: 80%; text-transform: uppercase; letter-spacing: 1px; font-family: 'Georgia', serif; }
-
-        canvas#fireworks { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; }
+        #final-text { color: #ff3333; font-size: 18px; font-weight: bold; margin-top: 40px; text-align: center; text-transform: uppercase; }
+        canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
     </style>
 </head>
 <body>
     <div id="counter">Rebotes: 0 / 500</div>
-    <canvas id="fireworks"></canvas>
+    <canvas id="fw"></canvas>
     <div id="final-screen">
-        <div class="final-heart-container">
-            <img id="final-img" src="https://cdn.discordapp.com/attachments/1490398441946218588/1491920734531092490/image.png?ex=69d972f5&is=69d82175&hm=e01f9fb412cf773d4bf8062ab6e03728b02fc65e28039c61a499048152ff383e" alt="M">
-        </div>
+        <div class="final-heart"><img id="final-img" src="https://cdn.discordapp.com/attachments/1490398441946218588/1491920734531092490/image.png?ex=69d972f5&is=69d82175&hm=e01f9fb412cf773d4bf8062ab6e03728b02fc65e28039c61a499048152ff383e"></div>
         <div id="final-text">la amo mucho maite castillo</div>
     </div>
     <script>
-        const numHearts = 4, hearts = [], friction = 0.998, bounciness = 0.95, heartSize = 100, targetRebotes = 500;
-        let totalRebotes = 0, isFinished = false, fwCanvas, fwCtx, particles = [], fwAnimateId;
-        const counterEl = document.getElementById('counter'), finalEl = document.getElementById('final-screen');
-
-        for (let i = 0; i < numHearts; i++) { createHeart(i); }
-        initFWCanvas();
-
-        function createHeart(index) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'heart-wrapper';
-            const shape = document.createElement('div');
-            shape.className = 'heart-shape';
-            const letter = document.createElement('div');
-            letter.className = 'letter-m'; letter.innerText = 'M';
-            shape.appendChild(letter); wrapper.appendChild(shape); document.body.appendChild(wrapper);
-            const heart = {
-                el: wrapper, x: Math.random() * (window.innerWidth - heartSize), y: Math.random() * (window.innerHeight - heartSize),
-                vx: (Math.random() - 0.5) * 15, vy: (Math.random() - 0.5) * 15, mass: 1, isGrabbing: false, lastX: 0, lastY: 0
+        const hearts = [], num = 4, target = 500; let score = 0, ended = false, cv, cx, particles = [];
+        cv = document.getElementById('fw'); cx = cv.getContext('2d');
+        cv.width = window.innerWidth; cv.height = window.innerHeight;
+        for(let i=0; i<num; i++){
+            const div = document.createElement('div'); div.className='heart-wrapper';
+            div.innerHTML='<div class="heart-shape"><div class="letter-m">M</div></div>';
+            document.body.appendChild(div);
+            const h = { el:div, x:Math.random()*200, y:Math.random()*200, vx:5, vy:5, grab:false };
+            hearts.push(h); setup(h);
+        }
+        function setup(h){
+            const move = (e)=>{
+                if(!h.grab || ended) return;
+                const touch = e.touches ? e.touches[0] : e;
+                h.x = touch.clientX - 50; h.y = touch.clientY - 50;
+                h.vx = 0; h.vy = 0;
             };
-            hearts.push(heart); initEvents(heart);
+            h.el.onmousedown = h.el.ontouchstart = (e)=>{ h.grab=true; };
+            window.onmousemove = window.ontouchmove = move;
+            window.onmouseup = window.ontouchend = ()=>{ h.grab=false; };
         }
-        function initEvents(heart) {
-            const start = (e) => {
-                if (isFinished) return;
-                const cX = e.touches ? e.touches[0].clientX : e.clientX, cY = e.touches ? e.touches[0].clientY : e.clientY;
-                heart.isGrabbing = true; heart.el.classList.add('grabbing');
-                const r = heart.el.getBoundingClientRect();
-                heart.offX = cX - (r.left + heartSize/2); heart.offY = cY - (r.top + heartSize/2);
-                heart.vx = 0; heart.vy = 0; heart.lastX = cX; heart.lastY = cY;
-            };
-            const move = (e) => {
-                if (!heart.isGrabbing || isFinished) return;
-                const cX = e.touches ? e.touches[0].clientX : e.clientX, cY = e.touches ? e.touches[0].clientY : e.clientY;
-                heart.x = cX - heartSize/2 - heart.offX; heart.y = cY - heartSize/2 - heart.offY;
-                heart.vx = cX - heart.lastX; heart.vy = cY - heart.lastY;
-                heart.lastX = cX; heart.lastY = cY; updatePos(heart);
-            };
-            const end = () => { heart.isGrabbing = false; heart.el.classList.remove('grabbing'); };
-            heart.el.addEventListener('mousedown', start); window.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
-            heart.el.addEventListener('touchstart', start, {passive:false}); window.addEventListener('touchmove', move, {passive:false}); window.addEventListener('touchend', end);
+        function hit(){ 
+            if(ended) return; score++; 
+            document.getElementById('counter').innerText = `Rebotes: ${score} / 500`;
+            if(score >= target) { ended=true; document.getElementById('counter').style.display='none'; boom(); }
         }
-        function increment() {
-            if (isFinished) return;
-            totalRebotes++; counterEl.innerText = `Rebotes: ${totalRebotes} / 500`;
-            if (totalRebotes >= targetRebotes) finish();
-        }
-        function updatePos(h) {
-            const mX = 0, maxG = window.innerWidth - heartSize, mY = 0, maxV = window.innerHeight - heartSize;
-            if (h.x < mX) h.x = mX; if (h.x > maxG) h.x = maxG; if (h.y < mY) h.y = mY; if (h.y > maxV) h.y = maxV;
-            h.el.style.transform = `translate(${h.x}px, ${h.y}px)`;
-        }
-        function animate() {
+        function loop(){
             hearts.forEach(h => {
-                if (h.isGrabbing || isFinished) return;
+                if(h.grab || ended) return;
                 h.x += h.vx; h.y += h.vy;
-                let b = false;
-                if (h.x <= 0 || h.x >= window.innerWidth - heartSize) { h.vx *= -bounciness; b = true; }
-                if (h.y <= 0 || h.y >= window.innerHeight - heartSize) { h.vy *= -bounciness; b = true; }
-                if (b) increment(); h.vx *= friction; h.vy *= friction; updatePos(h);
+                if(h.x<0 || h.x>window.innerWidth-100){ h.vx*=-1; hit(); }
+                if(h.y<0 || h.y>window.innerHeight-100){ h.vy*=-1; hit(); }
+                h.el.style.transform = `translate(${h.x}px,${h.y}px)`;
             });
-            for (let i = 0; i < hearts.length; i++) {
-                for (let j = i + 1; j < hearts.length; j++) {
-                    const h1 = hearts[i], h2 = hearts[j]; if (h1.isGrabbing || h2.isGrabbing || isFinished) continue;
-                    const dx = h2.x - h1.x, dy = h2.y - h1.y, dist = Math.sqrt(dx*dx + dy*dy);
-                    if (dist < heartSize) {
-                        const nx = dx/dist, ny = dy/dist, rvx = h2.vx - h1.vx, rvy = h2.vy - h1.vy, vNormal = rvx*nx + rvy*ny;
-                        if (vNormal > 0) continue;
-                        const jv = -(1.9) * vNormal / 2, ix = jv*nx, iy = jv*ny;
-                        h1.vx -= ix; h1.vy -= iy; h2.vx += ix; h2.vy += iy; increment();
-                    }
-                }
+            if(ended) drawFW();
+            requestAnimationFrame(loop);
+        }
+        function boom(){
+            hearts.forEach(h => h.el.style.display='none');
+            for(let i=0; i<5; i++) setTimeout(addP, i*600);
+            setTimeout(()=>document.getElementById('final-screen').classList.add('show'), 3000);
+        }
+        function addP(){
+            const x = Math.random()*cv.width, y = Math.random()*cv.height/2;
+            for(let i=0; i<50; i++){
+                const a = (i/50)*Math.PI*2;
+                particles.push({x, y, vx: Math.cos(a)*5, vy: Math.sin(a)*5, l: 100});
             }
-            requestAnimationFrame(animate);
         }
-        function finish() {
-            isFinished = true; counterEl.style.display = 'none';
-            hearts.forEach(h => h.el.classList.add('merging'));
-            setTimeout(() => { 
-                startFireworks();
-                setTimeout(() => { finalEl.classList.add('show'); }, 3500);
-            }, 500);
-        }
-        function initFWCanvas() {
-            fwCanvas = document.getElementById('fireworks'); fwCtx = fwCanvas.getContext('2d');
-            fwCanvas.width = window.innerWidth; fwCanvas.height = window.innerHeight;
-        }
-        function startFireworks() {
-            let count = 0;
-            const interval = setInterval(() => {
-                createFireworkHeart(Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1, Math.random() * fwCanvas.height * 0.4 + fwCanvas.height * 0.1);
-                count++; if (count > 5) clearInterval(interval);
-            }, 600);
-            fwAnimate();
-        }
-        function createFireworkHeart(x, y) {
-            const pCount = 120, sparks = [];
-            for (let i = 0; i < pCount; i++) {
-                const angle = (i / pCount) * Math.PI * 2;
-                const heartX = 16 * Math.pow(Math.sin(angle), 3);
-                const heartY = -(13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle));
-                const speed = Math.random() * 1.5 + 3.5;
-                sparks.push({
-                    x: x, y: y,
-                    vx: heartX * speed * 0.15, vy: heartY * speed * 0.15,
-                    life: Math.random() * 30 + 60, opacity: 1, 
-                    color: `hsl(${Math.random() * 20 + 350}, 100%, 60%)`, // Variaciones de rojo
-                    size: Math.random() * 1.5 + 1
-                });
-            }
-            particles.push({sparks, x, y, mLife: 80, mOpacity: 1});
-        }
-        function fwAnimate() {
-            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
-            particles.forEach((pSet, pSetIdx) => {
-                pSet.sparks.forEach((s, sIdx) => {
-                    s.x += s.vx; s.y += s.vy; s.vy += 0.02; // Gravedad
-                    s.vx *= 0.98; s.vy *= 0.98; // Rozamiento
-                    s.life--; s.opacity = s.life / 70;
-                    if (s.life > 0) {
-                        fwCtx.fillStyle = s.color; fwCtx.globalAlpha = s.opacity;
-                        fwCtx.beginPath(); fwCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2); fwCtx.fill();
-                    }
-                });
-                pSet.sparks = pSet.sparks.filter(s => s.life > 0);
-                if (pSet.mLife > 0) {
-                    pSet.mLife--; pSet.mOpacity = pSet.mLife / 80;
-                    fwCtx.fillStyle = '#ffd700'; fwCtx.globalAlpha = pSet.mOpacity;
-                    fwCtx.font = "bold 40px 'Times New Roman'"; fwCtx.textAlign = 'center'; fwCtx.textBaseline = 'middle';
-                    fwCtx.fillText('M', pSet.x, pSet.y);
-                }
-                if (pSet.sparks.length === 0 && pSet.mLife <= 0) particles.splice(pSetIdx, 1);
+        function drawFW(){
+            cx.clearRect(0,0,cv.width,cv.height);
+            particles.forEach(p => {
+                p.x+=p.vx; p.y+=p.vy; p.l--;
+                cx.fillStyle='#ff3333'; cx.globalAlpha = p.l/100;
+                cx.beginPath(); cx.arc(p.x, p.y, 3, 0, 7); cx.fill();
             });
-            fwCtx.globalAlpha = 1;
-            if (isFinished || particles.length > 0) fwAnimateId = requestAnimationFrame(fwAnimate);
         }
-        window.addEventListener('resize', () => { hearts.forEach(updatePos); initFWCanvas(); });
-        animate();
+        loop();
     </script>
 </body>
 </html>
